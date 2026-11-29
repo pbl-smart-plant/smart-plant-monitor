@@ -41,7 +41,6 @@ void ecraArranque(const char* codigoVaso) {
 
 void ecraProximo() {
   ecraAtual = (ecraAtual + 1) % NUM_ECRAS;
-  if (ecraAtual == ECRA_LUZ && !temLuz) ecraAtual = ECRA_SOLO;
 }
 
 // Titulo em cima (com indicador de Wi-Fi), valor grande ao meio, estado em baixo.
