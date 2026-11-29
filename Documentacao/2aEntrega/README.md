@@ -1,4 +1,4 @@
-# PlantCare — Proposta Inicial (Milestone 1)
+# PlantCare — Proposta Inicial (Milestone 2)
 
 ## 1. Identificação
 
