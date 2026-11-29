@@ -13,9 +13,8 @@
 static Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 static bool ecraOk = false;
 
-enum ecra { ECRA_SOLO, ECRA_AGUA, ECRA_AR, ECRA_LUZ, NUM_ECRAS };
+enum ecra { ECRA_SOLO, ECRA_AGUA, ECRA_AR, NUM_ECRAS };
 static int ecraAtual = ECRA_SOLO;
-static bool temLuz = false;   // so mostra o ecra da luz se houver sensor
 
 void ecraIniciar() {
   Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
@@ -42,7 +41,6 @@ void ecraArranque(const char* codigoVaso) {
 
 void ecraProximo() {
   ecraAtual = (ecraAtual + 1) % NUM_ECRAS;
-  if (ecraAtual == ECRA_LUZ && !temLuz) ecraAtual = ECRA_SOLO;
 }
 
 // Titulo em cima (com indicador de Wi-Fi), valor grande ao meio, estado em baixo.
@@ -69,7 +67,6 @@ static void desenhar(const char* titulo, const char* valor, const char* estado, 
 
 void ecraAtualizar(const DadosSensores& d, bool wifiLigado) {
   if (!ecraOk) return;
-  temLuz = d.luzPresente;
 
   char valor[12];
   char estado[22];
@@ -101,11 +98,6 @@ void ecraAtualizar(const DadosSensores& d, bool wifiLigado) {
         snprintf(estado, sizeof(estado), "Humidade ar: %.0f%%", d.humidadeAr);
         desenhar("TEMPERATURA", valor, d.dhtOk ? estado : "Erro no DHT", wifiLigado);
       }
-      break;
-
-    case ECRA_LUZ:
-      snprintf(valor, sizeof(valor), "%.0f", d.luz);
-      desenhar("LUZ (lux)", valor, d.luzOk ? "" : "Erro no BH1750", wifiLigado);
       break;
   }
 }

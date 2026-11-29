@@ -1,5 +1,5 @@
 /*
-* sensores.h - Leitura dos sensores: solo, agua, DHT11 e luz (opcional)
+* sensores.h - Leitura dos sensores: solo, agua, DHT11
  */
 #pragma once
 
@@ -12,13 +12,9 @@ struct DadosSensores {
     float humidadeAr  = 0;   // %
     bool  dhtOk    = false;  // a ultima leitura do DHT foi valida?
     bool  dhtTemValor = false; // ja houve pelo menos uma leitura valida?
-    bool  luzPresente = false; // o BH1750 foi encontrado no arranque?
-    float luz      = 0;      // lux
-    bool  luzOk    = false;  // a ultima leitura de luz foi valida?
 };
 
 void sensoresIniciar();
 void sensoresLerSoloAgua();   // rapido: chamar a cada READ_INTERVAL_MS
 void sensoresLerDHT();        // chamar a cada DHT_INTERVAL_MS
-void sensoresLerLuz();        // chamar a cada LIGHT_INTERVAL_MS (nao faz nada sem sensor)
 const DadosSensores& sensores();
