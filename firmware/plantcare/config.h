@@ -15,7 +15,7 @@
 #define WATER_POWER_PIN 25   // (+) do HW-038: so fica a 3,3 V durante a leitura
 #define DHT_PIN         5    // dados do DHT11
 #define PUMP_RELAY_PIN  23   // entrada (IN) do modulo rele
-#define OLED_SDA_PIN    21   // I2C dados  (OLED e BH1750 partilham estes 2 pinos)
+#define OLED_SDA_PIN    21   // I2C dados do OLED
 #define OLED_SCL_PIN    22   // I2C relogio
 
 // Onde esta ligado o (+) do HW-038:
@@ -32,7 +32,6 @@
 
 // ---------- Sensores ----------
 #define DHT_TYPE DHT11           // DHT11 ou DHT22
-#define BH1750_ADDRESS 0x23      // sensor de luz (opcional: detetado no arranque)
 
 // ---------- Calibracao (valores brutos do ADC, 0-4095) ----------
 // Valores "raw" do Monitor Serie, se forem bastante diferentes verificar e atualizar.
@@ -54,7 +53,6 @@
 // ---------- Tempos ----------
 #define READ_INTERVAL_MS    1000UL           // ler solo e agua
 #define DHT_INTERVAL_MS     2000UL           // o DHT11 nao aceita leituras mais rapidas
-#define LIGHT_INTERVAL_MS   2000UL           // ler o sensor de luz
 #define SCREEN_INTERVAL_MS  3000UL           // trocar de ecra no OLED
 #define SEND_INTERVAL_MS    (5UL * 60 * 1000) // enviar uma leitura a API a cada 5 min
 #define WATER_SEND_EVERY    12               // enviar nivel_agua 1 vez em cada 12 envios (1 h)

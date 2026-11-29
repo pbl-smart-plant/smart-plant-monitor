@@ -2,12 +2,11 @@
  * PlantCare - Grupo 05 - Firmware do ESP32 (versao M2)
  *
  * Le a humidade do solo, o nivel de agua, a temperatura e humidade do ar
- * (DHT11) e a luz (BH1750, opcional); mostra tudo no OLED; rega por impulsos
+ * (DHT11) mostra tudo no OLED; rega por impulsos
  * sem precisar do servidor; e envia uma leitura a API a cada 5 minutos.
  *
  * Ficheiros:
  *   config.h        -> pinos, rele, calibracao e regras (comum as 4 replicas)
- *   config.local.h  -> valores proprios desta replica (opcional, fora do Git)
  *   secrets.h       -> Wi-Fi e chave da API (criar a partir do secrets.h.exemplo)
  *   sensores.*      -> leitura dos sensores
  *   rega.*          -> maquina de estados da bomba
@@ -17,7 +16,7 @@
  *
  * Bibliotecas (Arduino IDE > Library Manager; no PlatformIO estao no platformio.ini):
  *   Adafruit SSD1306, Adafruit GFX, DHT sensor library (Adafruit),
- *   Adafruit Unified Sensor, BH1750 (Christopher Laws)
+ *   Adafruit Unified Sensor
  */
 #include "config.h"
 #include "sensores.h"
@@ -28,7 +27,6 @@
 
 unsigned long ultimaLeitura = 0;
 unsigned long ultimoDHT = 0;
-unsigned long ultimaLuz = 0;
 unsigned long ultimaTrocaEcra = 0;
 unsigned long ultimoEnvio = 0;
 bool envioPendente = true;   // enviar logo que houver rede e hora certa
@@ -40,10 +38,7 @@ void imprimirEstado() {
                 d.soloPct, d.soloRaw, d.aguaPct, d.aguaRaw);
   if (d.dhtOk) Serial.printf("%.1f C, %.0f%%", d.temperatura, d.humidadeAr);
   else         Serial.print("erro");
-  if (d.luzPresente) {
-    if (d.luzOk) Serial.printf(" | Luz: %.0f lx", d.luz);
-    else         Serial.print(" | Luz: erro");
-  }
+
   Serial.printf(" | Bomba: %s | Impulsos: %d%s | WiFi: %s\n",
                 regaEstadoTexto(), regaImpulsos(),
                 regaBloqueada() ? " | BLOQUEADA" : "",
@@ -53,7 +48,7 @@ void imprimirEstado() {
 void setup() {
   Serial.begin(115200);
   regaIniciar();          // primeiro: garante que a bomba arranca desligada
-  ecraIniciar();          // faz o Wire.begin(), partilhado com o BH1750
+  ecraIniciar();          // faz o Wire.begin() do I2C
   sensoresIniciar();
 
   Serial.println();
@@ -67,9 +62,8 @@ void setup() {
 
   sensoresLerSoloAgua();  // primeiras leituras antes de decidir sobre a bomba
   sensoresLerDHT();
-  sensoresLerLuz();
   unsigned long agora = millis();
-  ultimaLeitura = ultimoDHT = ultimaLuz = ultimaTrocaEcra = ultimoEnvio = agora;
+  ultimaLeitura = ultimoDHT = ultimaTrocaEcra = ultimoEnvio = agora;
   imprimirEstado();
   ecraAtualizar(sensores(), redeLigada());
 }
@@ -82,10 +76,7 @@ void loop() {
     ultimoDHT = agora;
     sensoresLerDHT();
   }
-  if (agora - ultimaLuz >= LIGHT_INTERVAL_MS) {
-    ultimaLuz = agora;
-    sensoresLerLuz();
-  }
+
   if (agora - ultimaLeitura >= READ_INTERVAL_MS) {
     ultimaLeitura = agora;
     sensoresLerSoloAgua();

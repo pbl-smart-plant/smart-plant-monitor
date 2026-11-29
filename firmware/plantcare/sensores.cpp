@@ -1,12 +1,10 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <DHT.h>
-#include <BH1750.h>
 #include "config.h"
 #include "sensores.h"
 
 static DHT dht(DHT_PIN, DHT_TYPE);
-static BH1750 sensorLuz(BH1750_ADDRESS);
 static DadosSensores dados;
 
 // Media de varias leituras para reduzir o ruido.
@@ -30,13 +28,6 @@ void sensoresIniciar() {
     digitalWrite(WATER_POWER_PIN, LOW);
   }
   dht.begin();
-
-  // O BH1750 e opcional: se nao responder no I2C, o vaso funciona sem luz
-  // e o campo "luz" simplesmente nao e enviado a API.
-  // (O Wire.begin() ja foi feito pelo ecra, que partilha o I2C.)
-  dados.luzPresente = sensorLuz.begin(BH1750::CONTINUOUS_HIGH_RES_MODE);
-  Serial.println(dados.luzPresente ? "Sensor de luz BH1750 encontrado"
-                                   : "Sem sensor de luz (opcional) - a continuar sem ele");
 }
 
 void sensoresLerSoloAgua() {
@@ -67,17 +58,6 @@ void sensoresLerDHT() {
   dados.humidadeAr  = h;
   dados.dhtOk = true;
   dados.dhtTemValor = true;
-}
-
-void sensoresLerLuz() {
-  if (!dados.luzPresente) return;
-  float lux = sensorLuz.readLightLevel();   // negativo = erro
-  if (lux < 0) {
-    dados.luzOk = false;
-    return;
-  }
-  dados.luz = lux;
-  dados.luzOk = true;
 }
 
 const DadosSensores& sensores() {

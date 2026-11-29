@@ -27,15 +27,13 @@ int apiEnviarLeitura(const DadosSensores& d, bool incluirAgua) {
     return -3;
   }
 
-  // Montar o JSON. Os campos opcionais (luz, nivel_agua) so entram se existirem.
+  // Montar o JSON. O campo opcional nivel_agua so entra de hora a hora.
   char json[256];
   int n = snprintf(json, sizeof(json),
                    "{\"data_hora\":\"%s\",\"humidade_solo\":%d,"
                    "\"temperatura\":%.1f,\"humidade_ar\":%.1f",
                    dataHora, d.soloPct, d.temperatura, d.humidadeAr);
-  if (d.luzPresente && d.luzOk) {
-    n += snprintf(json + n, sizeof(json) - n, ",\"luz\":%ld", (long)d.luz);
-  }
+
   if (incluirAgua) {
     n += snprintf(json + n, sizeof(json) - n, ",\"nivel_agua\":%d", d.aguaPct);
   }
